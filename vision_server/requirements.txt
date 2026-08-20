@@ -1,0 +1,7 @@
+flask
+torch
+numpy
+opencv-python
+pillow
+scipy
+# SAM 3 is installed separately, see vision_server/README.md

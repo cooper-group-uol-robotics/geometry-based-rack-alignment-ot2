@@ -1,0 +1,5 @@
+# Installed on the OT-2 itself. opentrons is already present on the robot.
+requests
+pandas
+numpy
+pysmb

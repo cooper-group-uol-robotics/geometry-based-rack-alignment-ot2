@@ -1,0 +1,12 @@
+flask
+requests
+numpy
+opencv-python
+pillow
+scipy
+matplotlib
+ultralytics
+scikit-learn
+pyrealsense2
+panda-python
+slack-sdk        # optional, only for run notifications

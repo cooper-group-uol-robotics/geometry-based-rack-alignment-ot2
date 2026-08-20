@@ -1,0 +1,32 @@
+# Secrets and machine-specific settings
+.env
+*.pem
+*.key
+id_rsa*
+credentials*
+
+# Run output
+run_videos/
+run_logs/
+output/
+logs_marker/
+*.avi
+*.mp4
+rack_edge_detection.png
+alignment_corrections.png
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+examples/output/

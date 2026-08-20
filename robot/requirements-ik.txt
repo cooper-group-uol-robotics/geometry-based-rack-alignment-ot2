@@ -1,0 +1,5 @@
+# Separate environment for utils/ik_solver.py. Kept apart from the main robot
+# environment because roboticstoolbox and the Franka driver conflict.
+numpy
+roboticstoolbox-python
+spatialmath-python

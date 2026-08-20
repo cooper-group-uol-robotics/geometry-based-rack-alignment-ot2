@@ -1,0 +1,9 @@
+flask
+requests
+numpy
+pandas
+matplotlib
+scipy
+opencv-python
+slack-sdk        # optional, only for run notifications
+# plus the upstream titration packages, see NOTICE.md
