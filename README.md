@@ -19,21 +19,20 @@ Chapter 5 of the thesis has the full method and the experiments.
 
 ## Machines
 
-```
-  vision PC                    robot PC                controller PC        OT-2
-  ---------                    --------                -------------        ----
-  background segmentation  <-- rack exchange server <-- titration        --> experiment
-    :5001                        :5001                   controller :5000     server
-  deck pose estimation     <--
-    :4001                                                    |                  |
-                                                             +--- SMB share ----+
-```
+Four machines, one job each.
 
-- **vision PC**, runs SAM 3 behind two Flask servers. Needs a GPU.
-- **robot PC**, drives the arm and wrist camera, runs the alignment.
-- **controller PC**, sequences four experiments, publishes config over SMB,
-  analyses the images.
-- **OT-2**, runs the titration protocol.
+| | Does | Listens on |
+| --- | --- | --- |
+| vision PC | SAM 3 behind two Flask servers. Needs a GPU. | 5001 segmentation, 4001 deck pose |
+| robot PC | Drives the arm and wrist camera, runs the alignment. | 5001 rack exchange |
+| controller PC | Sequences the experiments, publishes config, analyses the images. | 5000 |
+| OT-2 | Runs the titration protocol. | -- |
+
+Calls run one way down that list. The controller asks the robot PC for the
+next set of racks; the robot PC asks the vision PC to segment a frame or to
+locate the deck; the robot PC calls the controller back once the racks are in.
+The controller and the OT-2 pass protocol files, camera triggers and images
+through an SMB share rather than over HTTP.
 
 Start the vision servers first, then the robot server, then the controller.
 
