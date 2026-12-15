@@ -1,9 +1,8 @@
 """
 Per-frame alignment logging.
 
-Every correction step writes the frame as a PNG and the measurements beside
-it as a plain text file. Useful for working out after the fact why a
-particular placement did not converge.
+Each correction step saves the camera frame (PNG) and the corresponding
+measurements (text file).
 """
 
 

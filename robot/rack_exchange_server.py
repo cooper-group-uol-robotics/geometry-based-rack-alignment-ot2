@@ -1,30 +1,26 @@
 """
-Rack exchange server.
+Rack exchange server (robot PC).
 
-This is the entry point on the robot PC. It exposes a small HTTP API that the
-OT-2 controller calls between experiments, and it runs the physical exchange:
-take the five used items out of the deck, put them back on the trolley, and
-load the next set.
+HTTP interface called by the controller between experiments. For each round,
+the five used labware items are returned from the deck to the trolley and the
+next set is loaded.
 
     POST /prepare_racks   load the labware for the requested round
-    POST /cleanup_racks   clear the deck at the end of a full run
-    GET  /health          liveness and busy flag
+    POST /cleanup_racks   clear the deck at the end of a run
+    GET  /health          status
 
-Deck slots and their positions on the trolley:
+Labware, deck slots and trolley positions:
 
-    300 ul tip rack   slot 4   trolley row1_2  (tall, spans rows 1 and 2)
+    300 ul tip rack   slot 4   trolley row1_2  (spans rows 1 and 2)
     20 ul tip rack 1  slot 6   trolley row1
     20 ul tip rack 2  slot 1   trolley row2
     reservoir         slot 2   trolley row3 position 5  (bottom of the stack)
-    PCR plate         slot 5   trolley row3 position 3  (sits on the reservoir)
+    PCR plate         slot 5   trolley row3 position 3  (on the reservoir)
 
-The trolley has four columns, one per round of a full run. Round r collects
-fresh labware from column r and returns the used labware to column r-1.
-
-Ordering matters in two places. The reservoir goes into row 3 before the PCR
-plate because the plate stacks on top of it. And each back-row deck slot is
-loaded before its paired front-row slot, so front-row labware is never in the
-way of the target-slot edge while a back-row slot is being aligned.
+The trolley has four columns, one per round. Round r takes new labware from
+column r and returns the used labware to column r-1. The reservoir is placed
+before the PCR plate, which is stacked on it, and each back-row slot is
+loaded before its paired front-row slot (Sec. II-D).
 """
 
 import logging
@@ -63,11 +59,10 @@ from control.two_stage_alignment import place_rack_with_alignment
 
 # experiment configuration
 
-# One full run is four OT-2 experiments, one per trolley column.
+# Experiments per run (one trolley column each).
 TOTAL_ROUNDS = 4
 
-# Set True only when the round 1 labware has already been placed by hand and
-# you want to skip straight to the swap rounds. Leave False for a normal run.
+# True: the round 1 labware is already on the deck and loading is skipped.
 SKIP_INITIAL_POPULATION = False
 
 DECK_LAYOUT = {

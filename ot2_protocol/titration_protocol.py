@@ -2,16 +2,15 @@
 Titration protocol, executed on the OT-2.
 
 One experiment processes twelve samples. Each sample is first screened
-against four NaOH concentrations to pick a sensible titrant strength, then
-titrated in four replicate wells with fifteen additions of 4 ul per well.
-An image is taken before the first addition and after each one, giving
-sixteen frames per sample.
+against four NaOH concentrations to select the titrant concentration, then
+titrated in four replicate wells with fifteen additions of 4 ul. An image is
+taken before the first addition and after each addition (sixteen frames per
+sample).
 
-Called by experiment_server.py once per round. round_num shifts which
-columns of the shared tip rack and which water reservoir are used, so a full
-run of four rounds does not exhaust either.
+Called by experiment_server.py once per round; round_num selects the tip
+columns of the shared tip rack and the water reservoir.
 
-Adapted from the titration workstation of Li et al., see NOTICE.md.
+Adapted from the titration workstation of Li et al. (see NOTICE.md).
 """
 
 from opentrons import protocol_api

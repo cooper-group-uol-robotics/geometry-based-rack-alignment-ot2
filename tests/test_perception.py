@@ -1,19 +1,13 @@
 """
-Regression tests for the perception code.
+Regression tests for the perception modules.
 
-    python tests/test_perception.py            check against the baseline
+    python tests/test_perception.py            compare with the baseline
     python tests/test_perception.py --update   record a new baseline
 
-Runs each detector on the images in examples/images and compares against
-tests/baseline.json. The point is not to prove the method is correct, the
-robot experiments do that, but to catch a refactor quietly changing a result.
-
-Rack images are discovered by name (anything starting rack_on), so adding or
-renaming one just means running --update again. Anything needing SAM 3 is
-skipped when the server is not up, so this works offline.
-
-The RANSAC path is not seeded and moves a few pixels between runs, so it is
-compared within a tolerance.
+Runs each detector on the images in examples/images and compares the results
+with tests/baseline.json. Labware images are selected by name (rack_on*).
+Tests that need SAM 3 are skipped when the server is unavailable. RANSAC is
+not seeded, so its results are compared within a tolerance.
 """
 
 import glob

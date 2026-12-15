@@ -1,24 +1,22 @@
 """
-Pose-estimated grasping of labware on the trolley (paper: "pose-estimated
-grasp" condition).
+Pose-estimated grasp of labware on the trolley (Sec. II-A).
 
-Instead of picking the labware at a fixed, taught pose, the robot observes it
-with the wrist camera, asks the SAM-6D pose server for its 6D pose, and
-computes a top-down grasp from that estimate. Because the estimated pose is
-not exactly centred, the labware ends up at a varying offset in the gripper,
-which the coarse-to-fine alignment then has to absorb.
+The labware pose is estimated with SAM-6D from one wrist-camera RGB-D frame,
+and a top-down grasp is computed from the estimated position and yaw. The
+resulting offset of the labware in the gripper is corrected by the
+coarse-to-fine alignment.
 
     from control.pose_estimated_grasp import pose_estimated_grasp
     pose_estimated_grasp(panda, gripper, rack="white")
 
 Steps:
   1. move to the observation pose above the trolley;
-  2. capture one aligned RGB-D frame (640x480) and POST it to the SAM-6D
+  2. capture one aligned 640x480 RGB-D frame and send it to the SAM-6D
      server (vision_server/sam6d_pose_server.py);
-  3. resolve the 180-degree symmetry of the returned pose by keeping yaw in
-     [-90, 90] deg and forcing the object z-axis upwards;
-  4. transform to the robot base frame, keep only the yaw (top-down grasp),
-     and move above the labware at APPROACH_Z_M using inverse kinematics;
+  3. resolve the 180-degree symmetry by forcing the object z-axis upwards
+     and keeping the yaw in [-90, 90] deg;
+  4. transform to the robot base frame and move above the labware at
+     APPROACH_Z_M in a top-down orientation;
   5. descend to GRASP_Z_M and close the gripper.
 """
 
@@ -30,7 +28,6 @@ import pyrealsense2 as rs
 import requests
 from scipy.spatial.transform import Rotation as R
 
-from config import FRANKA_HOSTNAME  # noqa: F401  (documents the robot used)
 from control.slot_localisation import solve_ik_external
 
 SAM6D_POSE_URL = os.environ.get(

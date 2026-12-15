@@ -1,22 +1,19 @@
 """
-SAM-6D labware pose server, used for the pose-estimated grasp condition.
+SAM-6D labware pose server (vision PC), used for the pose-estimated grasp.
 
-Runs on the vision PC (GPU). The robot posts one aligned RGB-D frame of the
-labware on the trolley together with the labware name; the server runs SAM-6D
-instance segmentation and pose estimation against that labware's CAD model
-and returns the object pose in the camera frame, T_obj_cam (4x4).
+The robot sends one aligned RGB-D frame and the labware name; the server runs
+SAM-6D instance segmentation and pose estimation with the CAD model of that
+labware and returns the object pose in the camera frame, T_obj_cam (4x4).
 
     python vision_server/sam6d_pose_server.py
 
     POST /pose   form fields:  rgb (png), depth (png, uint16 mm), rack (name)
                  response:     {"T_obj_cam": [[...] x4], ...}
 
-SAM-6D itself is not part of this repository. Install it separately
-(https://github.com/JiehongLin/SAM-6D) together with custom-object inference
-scripts that read a single RGB-D frame and print the estimated 4x4 pose, and
-point SAM6D_ROOT at that checkout. For each labware type, provide the CAD
-model (<name>_rack.ply, millimetres) and the templates rendered from it with
-SAM-6D's renderer under SAM6D_DATA_DIR. See vision_server/README.md.
+SAM-6D is installed separately (https://github.com/JiehongLin/SAM-6D) with
+custom-object inference scripts; SAM6D_ROOT points to that installation. The
+CAD model (<name>_rack.ply, millimetres) and rendered templates of each
+labware type are placed under SAM6D_DATA_DIR. See vision_server/README.md.
 """
 
 import json

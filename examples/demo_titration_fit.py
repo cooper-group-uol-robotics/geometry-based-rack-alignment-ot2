@@ -1,33 +1,23 @@
 """
-Recover the indicator-transition volume from one titration curve.
-
-This is the analysis end of the deployment: given the mean hue of the four
-replicate wells at each NaOH addition, find the volume at which methyl orange
-turns, and convert that to an HCl concentration.
+Indicator-transition volume from one titration curve (Sec. III-B).
 
     python examples/demo_titration_fit.py
 
     python examples/demo_titration_fit.py --csv path/to/titration_result.csv \
         --naoh 250 --nominal 70
 
-The shipped curve is Round 4, Sample 1 of one recorded deployment run.
-Running it as-is should print 28.1 uL and 70.2 mM against a nominal 70 mM.
+Input is the mean hue of four replicate wells at each NaOH addition. A
+fourth-order polynomial is fitted to the rising part of the curve and a
+straight line to the plateau; their intersection gives the transition volume,
+which is converted to an HCl concentration. The polynomial fit includes the
+first point beyond the crossing, and the intersection is searched between the
+last point below the hue threshold and two points beyond it.
 
-The fit is deliberately piecewise. Hue sits flat while the acid is in excess,
-swings over one or two additions, then flattens again once the indicator has
-turned; no single curve describes that well. So a fourth-order polynomial
-takes the rising part and a straight line takes the plateau, and where they
-cross is the transition. The polynomial is also given the first point past the
-crossing, which pins its top end to the post-transition colour instead of
-letting it run away.
+The included curve is Round 4, Sample 1 of one deployment run (expected
+output: 28.1 uL, 70.2 mM against a nominal 70 mM).
 
-The volume is only searched between the last point below the threshold and
-two points past it, so the answer is always inside the range where the colour
-actually changed.
-
-Note this is the indicator transition, not the stoichiometric equivalence
-point: methyl orange turns around pH 3.1-4.4, which is before equivalence in
-a strong acid-strong base titration.
+The result is the methyl orange transition (pH 3.1-4.4), not the
+stoichiometric equivalence point.
 """
 
 import argparse
@@ -117,9 +107,6 @@ def main():
     print(f"C_HCl (fitted) {est:.1f} mM   with {a.naoh:.0f} mM NaOH")
     print(f"C_HCl (nominal){a.nominal:.1f} mM")
     print(f"error          {est - a.nominal:+.1f} mM")
-
-    print("\nThe nominal value is not used anywhere in the fit; the samples "
-          "were processed as unknowns and compared only afterwards.")
 
 
 if __name__ == "__main__":

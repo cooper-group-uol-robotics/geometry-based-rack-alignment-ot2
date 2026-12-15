@@ -1,20 +1,15 @@
 """
-Find the recessed deck feature in a single image and estimate its pose.
-
-This is how the robot locates the OT-2 relative to its own base. The feature
-is the rounded rectangle machined into the deck plate, 104 mm by 28 mm. It is
-part of the instrument, so unlike a stick-on marker its offsets to each slot
-do not change when something is moved.
+Recessed deck feature and its pose from a single image (Sec. II-B).
 
     python examples/demo_deck_feature.py examples/images/deck_feature.png
 
-Needs the deck pose server running on the vision PC. Two images are written:
-the segmentation with the four ordered corners, and the fitted rectangle with
-its coordinate frame.
+Requires the deck pose server. The feature (104 mm x 28 mm) is segmented with
+SAM 3 and its pose estimated with IPPE PnP. Two images are written: the
+segmentation with the ordered corners, and the fitted rectangle with the
+feature frame.
 
-Camera intrinsics default to a RealSense D435 at 1920x1080. Pass your own with
---fx --fy --cx --cy, otherwise the distances will be wrong even though the
-segmentation is fine.
+The default intrinsics are approximate values for a 1920x1080 RealSense
+colour stream; calibrated values are passed with --fx --fy --cx --cy.
 """
 
 import argparse
@@ -53,9 +48,8 @@ def main():
         raise SystemExit(f"could not read {args.image}")
     print(f"input {args.image}  {image.shape[1]}x{image.shape[0]}")
 
-    # The server wants RGB and depth. There is no depth in a plain image, so
-    # send a zero frame: the server falls back to estimating distance from the
-    # feature's known size, which is what it does anyway when depth is poor.
+    # No depth is available for a single image; a zero depth frame makes the
+    # server estimate the distance from the known feature size.
     _, rgb_enc = cv2.imencode(".png", image)
     depth = np.zeros(image.shape[:2], np.uint16)
     _, depth_enc = cv2.imencode(".png", depth)

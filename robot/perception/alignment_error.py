@@ -1,24 +1,15 @@
 """
-Alignment error estimation.
+Alignment error from the slot-side references (Sec. II-C, II-D).
 
-Brings together the two slot-side measurements and turns them into the
-correction the controller should apply:
+  - retaining spring, detected with a single-class YOLOv9c-seg model:
+    slot-side reference point;
+  - target-slot edge (slot_edge.py): slot-side orientation reference.
 
-  - the retaining spring, detected with a single-class YOLOv9c-seg model,
-    gives the slot-side reference point;
-  - the target-slot edge, fitted in slot_edge.py, gives the slot-side
-    orientation reference.
-
-The translational error is the image displacement between the stored rack
-corner and the spring centre, compared against a target window. The rack and
-the spring are different physical features, so the target is a non-zero
-offset measured from correctly seated racks rather than zero.
-
-The yaw error is the signed angle between the rack edge and the slot edge.
-
-Two stages share this code. The coarse stage works at roughly 100 mm above
-the slot with a cropped search region, the fine stage at roughly 10 mm with
-the full frame. They differ only in the target windows and the crop.
+The translational error is the image displacement between the labware corner
+and the spring centre, compared with a calibrated target window. The yaw
+error is the signed angle between the labware edge and the slot edge. The
+coarse and fine stages differ only in the target windows and the spring
+search region.
 """
 
 import math

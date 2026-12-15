@@ -1,8 +1,5 @@
 """
-Quick check of the retaining-spring detector on a single image.
-
-Run this after changing the model or the camera setup, to confirm the
-detector still fires on a frame taken at the close-range alignment height.
+Retaining-spring detection on a single image.
 
     python tools/test_spring_detector.py path/to/frame.png
 

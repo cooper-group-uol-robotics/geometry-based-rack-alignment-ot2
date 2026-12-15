@@ -1,17 +1,13 @@
 """
-Rack lower-edge and reference-corner extraction.
+Labware lower edge and reference corner (Sec. II-C).
 
-Runs once per rack, while the robot holds it outside the OT-2 against the
-uniform background board. The input image has already had its background
-replaced with black by the segmentation server.
+Input is a frame of the held labware with the background removed by the
+segmentation server. Steps: crop the mask boundary, threshold the vertical
+Sobel response, select the first row band with sufficient edge pixels, fit a
+line with RANSAC, and take the leftmost inlier as the reference corner.
 
-Steps: fixed crop to drop residual pixels at the mask boundary, Sobel-Y
-threshold, pick the first row band with enough edge pixels, RANSAC a straight
-line through that band, and take the leftmost inlier as the reference corner.
-
-The corner is the rack-side reference point for translational alignment and
-the fitted slope is the rack-side reference for the yaw correction. Both stay
-valid for as long as the grasp holds, because the camera moves with the rack.
+The corner is the labware-side reference for translation and the line slope
+the reference for yaw.
 """
 
 import os

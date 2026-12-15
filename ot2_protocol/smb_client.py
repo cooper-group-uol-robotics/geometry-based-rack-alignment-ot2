@@ -1,17 +1,15 @@
 """
 SMB share access from the OT-2.
 
-The OT-2 reads its liquid-handling config and writes captured images through
-a Windows share on the controller PC. Credentials come from the environment
-so nothing sensitive ends up in the repository.
-
-Set these on the OT-2 before starting the experiment server:
+The OT-2 reads its liquid-handling configuration from, and writes captured
+images to, a shared folder on the controller PC. Credentials are read from
+the environment:
 
     export SMB_USERNAME=...
     export SMB_PASSWORD=...
     export SMB_CLIENT_NAME=...     NetBIOS name of the OT-2
     export SMB_SERVER_NAME=...     NetBIOS name of the controller PC
-    export SMB_SERVER_IP=...       controller PC address on the direct link
+    export SMB_SERVER_IP=...       controller PC address
     export SMB_SERVICE_NAME=...    name of the shared folder
 """
 

@@ -1,32 +1,21 @@
 """
-Deck pose estimation server.
+Deck pose server (vision PC, Sec. II-B).
 
-Runs on the vision PC. Estimates the 6DoF pose of the recessed rounded
-rectangle machined into the OT-2 deck (104 mm x 28 mm), which the robot uses
-as its global reference for the deck. Nothing is stuck to the instrument: the
-feature is part of it, so the offsets from the feature to each slot stay
-valid unless the deck itself changes.
-
-SAM 3 segments the feature, a minimum-area rectangle gives four ordered
-corners, and solvePnP with SOLVEPNP_IPPE (chosen because the points are
-coplanar) returns the pose.
+Estimates the pose of the recessed rounded-rectangle feature of the OT-2 deck
+(104 mm x 28 mm). SAM 3 segments the feature, a minimum-area rectangle gives
+four ordered corners, and solvePnP with SOLVEPNP_IPPE returns the pose.
 
     POST /pose     {"rgb": ..., "depth": ..., "camera_params": {...}}
     GET  /health
 
-Coordinate Frame:
-- X-axis (RED):   SHORT edge (2.8 cm) - vertical in typical orientation
-- Y-axis (GREEN): LONG edge (10.4 cm) - horizontal in typical orientation
-- Z-axis (BLUE):  Normal to surface (toward camera)
-- Origin: center of marker
+Feature frame:
+  x  short side
+  y  long side
+  z  normal to the deck, towards the camera
+  origin at the feature centre
 
-Returns:
-- 4x4 transformation matrix
-- Detailed info dict with quality metrics
-- Optional visualization images
-
-Usage:
-    python deck_pose_server.py
+Returns the 4x4 transformation, quality metrics (including the reprojection
+error) and optional visualisation images.
 """
 
 from flask import Flask, request, jsonify
@@ -136,7 +125,7 @@ def order_corners_by_geometry(box, rect_center, rect_angle):
 def estimate_pose(rgb_image, depth_image, camera_params, prompt="rounded rectangle",
                  real_width_m=0.104, real_height_m=0.028, return_visualization=True):
     """
-    Estimate 6DoF pose using solvePnP (like ArUco markers).
+    Estimate the 6-DoF feature pose with solvePnP (IPPE).
     
     Coordinate Frame:
     - X-axis: SHORT edge (2.8 cm, typically vertical)
@@ -255,7 +244,7 @@ def estimate_pose(rgb_image, depth_image, camera_params, prompt="rounded rectang
             depth_source = "sensor"
     
     # Define 3D object points
-    # CRITICAL: Corner ordering must match image ordering!
+    # Corner order must match the order of the image points.
     # Rectangle in typical orientation:
     #   - LONG edge (10.4cm, Y-axis) runs horizontally (left-right)
     #   - SHORT edge (2.8cm, X-axis) runs vertically (top-bottom)
@@ -272,7 +261,7 @@ def estimate_pose(rgb_image, depth_image, camera_params, prompt="rounded rectang
         [ S, -L, 0],  # Bottom-left:  bottom + left
     ], dtype=np.float64)
     
-    # Solve PnP (like ArUco markers!)
+    # PnP for coplanar points (IPPE)
     success, rvec, tvec = cv2.solvePnP(
         object_points_3d,
         corners_2d,
@@ -468,7 +457,7 @@ def create_visualizations(rgb_image, mask, contour, corners_2d, center_2d,
     
     vis_images['mask'] = vis_mask
     
-    # Image 2: Pose with coordinate frame (paper quality)
+    # Image 2: pose with coordinate frame
     vis_pose = bgr_image.copy()
 
     def draw_text_outlined(img, text, pos, scale, color, thickness=2, outline_thickness=5):

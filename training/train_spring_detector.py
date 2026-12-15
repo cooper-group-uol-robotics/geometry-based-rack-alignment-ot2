@@ -1,26 +1,15 @@
 """
-Train the retaining-spring detector.
+Training of the retaining-spring detector (YOLOv9c-seg, Sec. II-C).
 
-The spring is the slot-side reference point for translational alignment, so
-it has to be found in every frame of the alignment loop, on any of the six
-reachable slots, with the held rack casting a shadow over it. Template
-matching was not stable enough for that, hence a small instance-segmentation
-model.
-
-One class, 'spring'. The dataset is deliberately small: images were captured
-at the fine-alignment height, where the field of view is tight enough that
-only the target slot's spring is in frame, across the four evaluated rack
-types and a range of rack positions, lighting and partial occlusion.
-Augmentation covers the rest.
-
-Only the bounding-box centre of the prediction is used downstream. The mask
-is trained anyway because segmentation gives a tighter box than detection
-alone when the spring is half-shadowed.
+Single class, 'spring'. Training images were captured at the fine alignment
+height across the four labware types, with varying labware positions,
+lighting and partial occlusion. Only the centre of the predicted bounding box
+is used for alignment.
 
     python training/train_spring_detector.py --data path/to/data.yaml
 
-The result goes to runs/segment/<name>/weights/best.pt. Copy it to
-models/spring_yolov9c_seg.pt, or point SPRING_MODEL_PATH at it.
+Weights are written to runs/segment/<name>/weights/best.pt; copy them to
+models/spring_yolov9c_seg.pt or set SPRING_MODEL_PATH.
 """
 
 import argparse

@@ -1,13 +1,13 @@
 """
-Inverse kinematics helper, run as a separate process.
+Inverse kinematics, run as a separate process.
 
-roboticstoolbox and the Franka driver need different environments, so this
-runs in its own interpreter and communicates through argv and stdout rather
-than being imported. Point IK_PYTHON_BIN in config.py at that interpreter.
+roboticstoolbox and the Franka driver require different environments, so the
+solver runs in its own interpreter (IK_PYTHON_BIN) and communicates through
+argv and stdout.
 
-    python ik_solver.py <16 numbers for T, row-major> <7 numbers for q_start>
+    python ik_solver.py <16 values of T, row-major> <7 values of q_start>
 
-Prints the seven joint values on success, or IK_FAIL and exit code 1.
+Prints the seven joint values on success, or IK_FAIL with exit code 1.
 """
 
 import sys

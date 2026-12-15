@@ -1,23 +1,16 @@
 """
-Two-stage coarse-to-fine alignment and insertion.
+Coarse-to-fine alignment and insertion (Sec. II-D).
 
-The rack reference is extracted once, outside the OT-2, against the uniform
-background board. Because the camera is on the wrist and moves with the rack,
-that reference stays valid for the whole placement as long as the grasp holds.
+The labware references (lower edge and corner) are extracted once, outside
+the OT-2. Inside the OT-2, translation and yaw are corrected in two stages:
 
-Inside the OT-2 the robot then runs two correction passes:
+  coarse stage   about 100 mm above the slot, cropped spring search region
+  fine stage     about 10 mm above the slot, full frame, tighter windows
 
-  Stage 1, roughly 100 mm above the slot. Enough clearance to move freely.
-           Corrects translation and yaw with larger steps at a fixed height.
-  Stage 2, roughly 10 mm above the slot, still out of contact. The shorter
-           camera distance increases the image scale, so smaller residual
-           errors can be resolved. Same corrections, smaller steps and
-           tighter target windows.
-
-Insertion only happens once both the translation and the yaw conditions are
-met at stage 2. If stage 2 runs out of attempts the rack is placed
-best-effort and the function returns False, so the caller can record the
-placement as unverified rather than as a success.
+The labware is inserted once the translation and yaw conditions are met at
+the fine stage. If the fine stage reaches its iteration limit, the labware is
+placed and the function returns False, so the placement is recorded as
+unconfirmed.
 """
 
 import os
@@ -170,9 +163,8 @@ def _release_and_retract(panda, pipeline, target_slot, aligned, attempts):
     pose = panda.get_pose()
 
     if aligned:
-        # Confirmed alignment: a short shove seats the rack. This move keeps
-        # the driver's default impedance rather than the softened one used
-        # while correcting, so the rack is actually pushed home.
+        # Alignment confirmed: a short downward move with the default
+        # impedance seats the labware.
         pose[2, 3] -= INSERT_DEPTH_M
         panda.move_to_pose(pose, speed_factor=0.04)
     else:
@@ -319,9 +311,7 @@ def place_rack_with_alignment(panda, gripper, slot_pose, pipeline, target_slot,
 
         z_stage1 = panda.get_pose().copy()[2, 3]
 
-        # Stage 1 restarts rather than giving up: a failed cycle usually means
-        # the spring was temporarily hidden behind the rack, and the fallback
-        # downward move brings it back into view.
+        # Stage 1 restarts after an unsuccessful cycle.
         stage1_cycle = 0
         while True:
             stage1_cycle += 1
@@ -360,8 +350,8 @@ def place_rack_with_alignment(panda, gripper, slot_pose, pipeline, target_slot,
                     line_info=line_info, line_angle=line_angle)
 
                 if spring_center is None or distance is None:
-                    # Nothing to measure against: move down, which usually
-                    # reveals the spring from behind the held rack.
+                    # Spring not detected (e.g. occluded by the held labware):
+                    # move down.
                     dx_action = "No Move"
                     dy_action = "Move Down"
                     horizontal_diff = 0
@@ -489,10 +479,8 @@ def _run_stage2(panda, pipeline, rack_point, rack_line, corner,
                           1.7 * BASE_STIFFNESS, 0.01)
         time.sleep(0.5)
 
-    # The reference point can sit right on a decision boundary and oscillate,
-    # so the loop can end without ever satisfying the strict window. The rack
-    # is placed anyway to leave the cell in a safe state, but the caller is
-    # told this placement was never confirmed.
+    # Iteration limit reached: the labware is placed and the placement is
+    # reported as unconfirmed.
     print("[align] stage 2 attempt limit reached, releasing without confirmation")
     _release_and_retract(panda, pipeline, target_slot,
                          aligned=False, attempts=MAX_ALIGNMENT_ATTEMPTS)

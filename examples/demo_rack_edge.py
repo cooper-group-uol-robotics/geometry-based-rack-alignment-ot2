@@ -1,13 +1,11 @@
 """
-Find the rack lower edge and reference corner in a single image.
-
-This is the measurement the robot makes once per rack, while holding it
-outside the OT-2 against the plain background board.
+Labware lower edge and reference corner from a single image (Sec. II-C).
 
     python examples/demo_rack_edge.py examples/images/rack_on_background.png
 
-The background is removed with the SAM 3 segmentation server first, then the
-edge is fitted with Sobel and RANSAC, as in the paper (Sec. II-C).
+The background is removed by the SAM 3 segmentation server; the lower edge
+is then fitted with Sobel filtering and RANSAC, and the leftmost inlier is
+taken as the reference corner.
 """
 
 import argparse

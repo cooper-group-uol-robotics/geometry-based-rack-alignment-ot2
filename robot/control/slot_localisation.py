@@ -1,22 +1,15 @@
 """
-Global slot localisation and rack pickup.
+Slot localisation from the recessed deck feature and nominal grasp (Sec. II-B).
 
-The OT-2 deck has a recessed rounded-rectangle feature machined into its
-aluminium plate. That feature is part of the instrument, so its position
-relative to the slots is fixed and does not have to be re-measured whenever
-something is moved, which is the drawback of a stick-on fiducial.
-
-The wrist camera images the feature, the vision PC segments it and solves PnP
-for its pose, and the stored feature-to-slot offsets then give the requested
-slot pose in the robot base frame:
+The wrist camera images the deck feature, the deck pose server returns its
+pose, and the calibrated feature-to-slot offsets give the slot pose in the
+robot base frame:
 
     T_base_slot = T_base_ee @ T_cam_ee @ T_cam_feature @ T_feature_slot
 
-Two entry points are used by the exchange server:
-  pick_rack_and_get_pose  - localise the slot, then grasp and lift the rack
-                            currently sitting in it
-  detect_slot_pose_only   - localise the slot without touching it, used when
-                            the deck starts empty
+Entry points:
+  pick_rack_and_get_pose  - localise the slot, then grasp and lift the labware in it
+  detect_slot_pose_only   - localise the slot only (empty deck)
 """
 
 import base64

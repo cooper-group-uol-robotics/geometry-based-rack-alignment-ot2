@@ -1,16 +1,11 @@
 """
-Background segmentation server.
+Background segmentation server (vision PC, Sec. II-C).
 
-Runs on the vision PC. Takes a camera frame from the robot, asks SAM 3 for
-everything it considers background, blacks those pixels out and sends the
-result back. The robot then extracts the rack lower edge from the returned
-image, which is far more stable than running Sobel on the raw frame with the
-lab bench and surroundings still in it.
+SAM 3 is prompted with 'background' and the returned pixels are set to black,
+leaving the held labware on a uniform background for edge extraction.
 
     POST /process_image   {"image": "<base64 png>"}
     GET  /health
-
-Start this before the robot server.
 """
 
 from flask import Flask, request, jsonify

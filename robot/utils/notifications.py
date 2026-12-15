@@ -1,9 +1,7 @@
 """
-Slack notifications for run monitoring.
+Optional Slack notifications for run monitoring.
 
-Used to watch a long unattended run from a phone. Entirely optional: if
-SLACK_BOT_TOKEN is not set, every call here becomes a print and the rest of
-the system carries on unchanged.
+If SLACK_BOT_TOKEN is not set, messages are printed instead.
 """
 
 import os

@@ -1,22 +1,18 @@
 # -*- coding: utf-8 -*-
 """
-Titration experiment controller.
+Titration experiment controller (controller PC).
 
-Runs on the controller PC and coordinates the two robots for a full run of
-four consecutive OT-2 experiments:
+Coordinates a run of four consecutive OT-2 experiments:
 
-  1. ask the rack exchange server for the next set of labware and wait for it
-  2. build the liquid-handling config and publish it over the SMB share
-  3. release the OT-2 protocol and wait for it to report completion
+  1. request the next labware set from the rack exchange server
+  2. write the liquid-handling configuration to the SMB share
+  3. start the OT-2 protocol and wait for completion
   4. analyse the captured images and fit the colour transition
-  5. repeat, then ask the robot to clear the deck
+  5. repeat; after the last round, request deck clearance
 
-Two water reservoirs are configured, slot 10 for rounds 1 and 2 and slot 8
-for rounds 3 and 4, so one full run does not exhaust the rinse water.
-
-This file depends on the setting, utils, analysis and fit_functions packages
-from the upstream titration workstation. See NOTICE.md and the ot2_controller
-README for how to install them.
+Rounds 1-2 use the water reservoir in slot 10 and rounds 3-4 the one in
+slot 8. The setting, utils, analysis and fit_functions packages are adapted
+from the titration workstation of Li et al. (see NOTICE.md).
 """
 
 import os

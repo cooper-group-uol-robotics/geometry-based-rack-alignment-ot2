@@ -1,13 +1,9 @@
 """
-Central configuration for the robot side of the system.
+Configuration of the robot PC.
 
-Everything that is specific to one lab (network addresses, robot hostname,
-calibration matrices, tuned pixel tolerances) lives here rather than being
-scattered through the modules. Values are read from environment variables
-where they differ between installations, with a placeholder default so the
-code still imports on a machine that has nothing configured.
-
-Copy .env.example to .env and fill it in before running anything.
+Network addresses, robot hostname, calibration matrices, slot offsets and
+alignment parameters. Installation-specific values are read from environment
+variables (see .env.example).
 """
 
 import os
@@ -74,14 +70,13 @@ T_CAM_EE = np.array([
 ])
 
 # deck feature and slot offsets
-# The recessed rounded rectangle machined into the OT-2 deck, used as the
-# global reference instead of a stick-on fiducial.
+# Recessed rounded rectangle in the OT-2 deck plate (Sec. II-B).
 DECK_FEATURE_LONG_M = 0.104
 DECK_FEATURE_SHORT_M = 0.028
 DECK_FEATURE_PROMPT = "rounded rectangle"
 
-# Translation from the centre of the deck feature to each slot, in the
-# feature frame. Measured once for this OT-2 and unchanged since.
+# Translation from the deck-feature centre to each slot origin, in the
+# feature frame (calibrated once).
 SLOT_OFFSETS = {
     "slot 1": (0.078,  0.135),
     "slot 2": (0.078,  0.000),
@@ -92,10 +87,8 @@ SLOT_OFFSETS = {
 }
 
 # rack edge extraction
-# Applied to the background-segmented image before Sobel and RANSAC. SAM 3
-# leaves a few stray pixels along the mask boundary, and the contrast between
-# those and the black background produces Sobel responses that have nothing to
-# do with the rack. Trimming the same amount from every side removes them.
+# Margin removed from the background-segmented image before Sobel filtering,
+# to exclude residual pixels along the mask boundary.
 RACK_CROP_TOP = 200
 RACK_CROP_BOTTOM = 200
 RACK_CROP_LEFT = 200
@@ -111,17 +104,14 @@ RANSAC_INLIER_PX = 3.0
 SPRING_MODEL_PATH = _env("SPRING_MODEL_PATH", str(REPO_ROOT / "models" / "spring_yolov9c_seg.pt"))
 SPRING_CONF_THRESHOLD = _env_float("SPRING_CONF_THRESHOLD", "0.7")
 
-# At the coarse height the field of view includes neighbouring slots, so the
-# frame is cropped before inference. At the close-range height the whole
-# frame contains only the target slot, so no crop is applied.
+# Spring search region: cropped at the coarse height (neighbouring slots in
+# view), full frame at the fine height.
 COARSE_SPRING_CROP = dict(top=300, bottom=200, left=400, right=400)
 FINE_SPRING_CROP = dict(top=0, bottom=0, left=0, right=0)
 
 # alignment tolerances
-# Target window for the image displacement between the rack reference corner
-# and the retaining-spring centre. The rack and the spring are different
-# physical features, so the target is a non-zero offset measured from
-# correctly seated racks.
+# Acceptance windows (px) for the corner-spring displacement (a_h, a_v),
+# measured from correctly seated labware (Sec. II-D).
 COARSE_VERTICAL_WINDOW_PX = (35, 45)
 COARSE_HORIZONTAL_WINDOW_PX = (225, 235)
 FINE_VERTICAL_WINDOW_PX = (15, 25)
@@ -131,16 +121,16 @@ FINE_HORIZONTAL_WINDOW_PX = (185, 195)
 ANGLE_TOLERANCE_DEG = 0.2
 ROTATION_STEP_DEG = 0.4
 
-# Translation increments. The larger step is used while the error is well
-# outside the window, the smaller one as the rack approaches alignment.
+# Translation increments; the larger step is used when the pixel error
+# exceeds LARGE_STEP_THRESHOLD_PX.
 STEP_SMALL_M = 0.0012
 STEP_LARGE_M = 0.0040
 LARGE_STEP_THRESHOLD_PX = 20
 
 MAX_ALIGNMENT_ATTEMPTS = 50
 
-# Heights above the deck. Coarse alignment holds the rack roughly 100 mm
-# clear; fine alignment works at roughly 10 mm clearance without contact.
+# End-effector heights for coarse (about 100 mm labware-slot clearance) and
+# fine (about 10 mm) alignment.
 Z_APPROACH_M = 0.328
 Z_FINE_M = 0.259
 

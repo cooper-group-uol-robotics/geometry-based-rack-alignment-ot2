@@ -1,21 +1,17 @@
 """
-Find the retaining spring and the target-slot edge in a single image.
-
-These are the two slot-side measurements the robot takes on every frame while
-correcting. The spring centre gives the reference point for translation, and
-the slot edge gives the reference for yaw.
+Retaining spring and target-slot edge from a single image (Sec. II-C).
 
     python examples/demo_spring_and_slot_edge.py examples/images/rack_above_slot.png
 
-This one needs no server. Everything runs locally with the trained spring
-detector in robot/models, so it is the quickest way to check the repo works.
+The spring centre is the slot-side reference for translation and the slot
+edge the reference for yaw. Runs locally with the trained spring detector in
+robot/models; no server is required.
 
-To see the full correction the controller would command, pass a rack corner
-and edge slope as they would have been measured outside the OT-2:
+Passing a labware corner and edge slope, e.g.
 
     --rack-corner 700,700 --rack-slope -0.02
 
-Without them only the spring and slot edge are reported.
+additionally reports the resulting correction.
 """
 
 import argparse

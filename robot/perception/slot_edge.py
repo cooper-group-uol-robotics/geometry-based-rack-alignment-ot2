@@ -1,17 +1,13 @@
 """
-Target-slot edge extraction.
+Target-slot edge (Sec. II-C).
 
-Unlike the rack edge, the slot edge moves through the image every time the
-robot corrects itself, so it is re-detected on every frame. The detected
-retaining spring anchors a region of interest, and the uppermost strong
-horizontal boundary inside that region is fitted as the slot edge.
+Detected on every frame of the alignment loop. A region of interest is
+anchored at the detected retaining spring, and the uppermost strong
+horizontal boundary in it is fitted with RANSAC. The slope is compared with
+the labware edge slope to obtain the yaw error.
 
-Its slope is compared with the rack edge slope to get the yaw error.
-
-Known limitation: tall, high-contrast labware in the paired front-row slot
-puts its own edges inside this region of interest and can corrupt the fit.
-The workflow avoids this by loading each back-row slot before its paired
-front-row slot.
+Labware in the paired front-row slot can occlude this region; back-row slots
+are therefore loaded first.
 """
 
 import cv2

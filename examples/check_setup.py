@@ -1,11 +1,11 @@
 """
-Check the repository is usable before running anything else.
+Check the installation.
 
     python examples/check_setup.py
 
-Verifies the Python packages, that the Git LFS model files came down as real
-files rather than pointers, that the sample images are present, and that the
-vision servers respond. Exits non-zero if anything that matters is missing.
+Verifies the Python packages, the Git LFS model files, the sample images and
+the availability of the vision servers. Exits with a non-zero code if a
+required component is missing.
 """
 
 import os
