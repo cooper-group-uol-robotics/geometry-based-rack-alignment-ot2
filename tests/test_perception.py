@@ -6,14 +6,14 @@ Regression tests for the perception code.
 
 Runs each detector on the images in examples/images and compares against
 tests/baseline.json. The point is not to prove the method is correct, the
-thesis experiments do that, but to catch a refactor quietly changing a result.
+robot experiments do that, but to catch a refactor quietly changing a result.
 
 Rack images are discovered by name (anything starting rack_on), so adding or
 renaming one just means running --update again. Anything needing SAM 3 is
 skipped when the server is not up, so this works offline.
 
 The RANSAC path is not seeded and moves a few pixels between runs, so it is
-compared within a tolerance. The gradient path is deterministic.
+compared within a tolerance.
 """
 
 import glob
@@ -69,16 +69,6 @@ def compare(baseline):
 def skip(name, why):
     skipped.append(name)
     print(f"  [skip] {name:<46} {why}")
-
-
-def run_gradient():
-    from perception.rack_edge_gradient import detect_rack_bottom_edge_gradient
-    for fname in rack_images():
-        img = cv2.imread(os.path.join(IMAGES, fname))
-        if img is None:
-            continue
-        corner = detect_rack_bottom_edge_gradient(img, annotate=False)[0]
-        record(f"gradient/{fname}", list(corner) if corner else None)
 
 
 def run_spring_and_slot_edge():
@@ -198,7 +188,6 @@ def run_deck_feature():
 
 if __name__ == "__main__":
     print(f"images: {', '.join(rack_images())}\n")
-    run_gradient()
     run_spring_and_slot_edge()
     run_segmented()
     run_deck_feature()

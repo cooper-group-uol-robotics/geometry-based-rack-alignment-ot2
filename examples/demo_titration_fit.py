@@ -10,9 +10,8 @@ turns, and convert that to an HCl concentration.
     python examples/demo_titration_fit.py --csv path/to/titration_result.csv \
         --naoh 250 --nominal 70
 
-The shipped curve is Round 4, Sample 1 of the analysed run: the sample the
-thesis uses to illustrate the fit. Running it as-is should print 28.1 uL and
-70.2 mM against a nominal 70 mM, which is the number in the chapter.
+The shipped curve is Round 4, Sample 1 of one recorded deployment run.
+Running it as-is should print 28.1 uL and 70.2 mM against a nominal 70 mM.
 
 The fit is deliberately piecewise. Hue sits flat while the acid is in excess,
 swings over one or two additions, then flattens again once the indicator has

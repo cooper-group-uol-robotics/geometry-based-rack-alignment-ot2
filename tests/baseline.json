@@ -3,18 +3,6 @@
   "deck_feature/detected": true,
   "deck_feature/distance_m": 0.2439,
   "deck_feature/reprojection_px": 2.242,
-  "gradient/rack_on_background.png": [
-    1109,
-    192
-  ],
-  "gradient/rack_on_background2.png": [
-    665,
-    568
-  ],
-  "gradient/rack_on_background3.png": [
-    658,
-    579
-  ],
   "segmented/rack_on_background.png": [
     675,
     544

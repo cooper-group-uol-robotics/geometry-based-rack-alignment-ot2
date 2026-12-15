@@ -6,10 +6,8 @@ outside the OT-2 against the plain background board.
 
     python examples/demo_rack_edge.py examples/images/rack_on_background.png
 
-Two methods are available. The default removes the background with the
-segmentation server first, then fits the edge with Sobel and RANSAC. Passing
---method gradient uses the direct gradient method instead, which needs no
-server at all.
+The background is removed with the SAM 3 segmentation server first, then the
+edge is fitted with Sobel and RANSAC, as in the paper (Sec. II-C).
 """
 
 import argparse
@@ -25,8 +23,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
 from config import (RACK_CROP_BOTTOM, RACK_CROP_LEFT,  # noqa: E402
                     RACK_CROP_RIGHT, RACK_CROP_TOP, SEGMENTATION_URL)
 from perception.rack_edge import detect_rack_bottom_edge_from_image  # noqa: E402
-from perception.rack_edge_gradient import (  # noqa: E402
-    detect_rack_bottom_edge_gradient)
 
 # Results go here, next to the scripts, so they are easy to find.
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
@@ -95,10 +91,6 @@ def _report(corner, params, out_path, annotated):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("image")
-    ap.add_argument("--method", choices=["segmented", "gradient"],
-                    default="segmented",
-                    help="segmented uses SAM 3 then Sobel and RANSAC; "
-                         "gradient works straight off the raw frame")
     ap.add_argument("--out", default=os.path.join(OUTPUT_DIR, "rack_edge_result.png"))
     args = ap.parse_args()
 
@@ -107,22 +99,12 @@ def main():
         raise SystemExit(f"could not read {args.image}")
     print(f"input {args.image}  {image.shape[1]}x{image.shape[0]}")
 
-    if args.method == "gradient":
-        # No crop here. The crop belongs to the segmented method, where it
-        # removes the mask boundary SAM 3 leaves at the image margins. This
-        # method has nothing to trim, and excludes the margins itself by only
-        # searching rows 0.10H to 0.90H for the edge.
-        print("direct gradient method, no segmentation, no server, no crop")
-        pL, pR, params, pts, corner, annotated = detect_rack_bottom_edge_gradient(image)
-        _report(pL, params, args.out, annotated)
-        return
-
     print(f"asking {SEGMENTATION_URL} to remove the background")
     source = remove_background(image)
     if source is None:
         raise SystemExit(
-            "segmentation server did not respond. Start it on the vision PC, "
-            "or use --method gradient, which needs no server.")
+            "segmentation server did not respond. Start it on the vision PC "
+            "(vision_server/background_segmentation_server.py).")
     blacked = int((source.reshape(-1, 3).sum(axis=1) == 0).sum())
     print(f"  {blacked:,} px blacked out "
           f"({100 * blacked / (image.shape[0] * image.shape[1]):.1f}% of frame)")

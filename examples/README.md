@@ -18,7 +18,7 @@ files rather than pointers, and whether the vision servers are up.
 | `rack_above_slot.png` | spring and slot edge |
 | `rack_on_background.png` | rack edge, white 96-well plate |
 | `rack_on_background2.png` | rack edge, transparent tip rack |
-| `rack_on_background.png` | rack edge, black tip rack |
+| `rack_on_background3.png` | rack edge, black tip rack |
 
 ## Spring and slot edge
 
@@ -34,30 +34,14 @@ the close-range height where only one slot is in view.
 
 ## Rack edge and corner
 
-Two methods, as in the thesis.
-
 ```bash
 export VISION_PC_HOST=<vision pc>
 python examples/demo_rack_edge.py examples/images/rack_on_background.png
-python examples/demo_rack_edge.py examples/images/rack_on_background.png --method gradient
 ```
 
-The default segments the background with SAM 3, crops to drop the mask
-boundary, then fits with Sobel and RANSAC. `--method gradient` is the earlier
-approach: no model, no server and no crop, working straight off the raw frame.
-
-The two agree on the black tip rack and the transparent tip rack, within a few
-pixels. On the white 96-well plate the gradient method fails: the plate is
-nearly the same brightness as the cardboard behind it, so its top edge barely
-registers and the row-energy peak lands elsewhere in the frame. Segmentation
-is what makes that case work.
-
-`make_edge_pipeline_figure.py` draws the nine stages of the gradient method,
-which is the quickest way to see where it went wrong on a given frame:
-
-```bash
-python examples/make_edge_pipeline_figure.py examples/images/rack_on_background.png
-```
+SAM 3 removes the background, a fixed crop drops the mask boundary, and the
+lower edge is fitted with Sobel and RANSAC. The leftmost RANSAC inlier is the
+reference corner and the line slope is the yaw reference (paper, Sec. II-C).
 
 ## Deck feature
 

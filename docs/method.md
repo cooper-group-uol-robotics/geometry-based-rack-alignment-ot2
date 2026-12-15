@@ -1,6 +1,6 @@
 # Notes on the method
 
-The method is written up properly in Chapter 5 of the thesis. These are the
+The method is written up in the paper (see the main README). These are the
 things you only find out from running it.
 
 **The rack reference is extracted once**, outside the OT-2, and reused for the

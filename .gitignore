@@ -9,7 +9,6 @@ credentials*
 run_videos/
 run_logs/
 output/
-logs_marker/
 *.avi
 *.mp4
 rack_edge_detection.png
