@@ -109,7 +109,7 @@ RANSAC_INLIER_PX = 3.0
 
 # spring detection
 SPRING_MODEL_PATH = _env("SPRING_MODEL_PATH", str(REPO_ROOT / "models" / "spring_yolov9c_seg.pt"))
-SPRING_CONF_THRESHOLD = _env_float("SPRING_CONF_THRESHOLD", "0.5")
+SPRING_CONF_THRESHOLD = _env_float("SPRING_CONF_THRESHOLD", "0.7")
 
 # At the coarse height the field of view includes neighbouring slots, so the
 # frame is cropped before inference. At the close-range height the whole
@@ -122,13 +122,13 @@ FINE_SPRING_CROP = dict(top=0, bottom=0, left=0, right=0)
 # and the retaining-spring centre. The rack and the spring are different
 # physical features, so the target is a non-zero offset measured from
 # correctly seated racks.
-COARSE_VERTICAL_WINDOW_PX = (33, 43)
+COARSE_VERTICAL_WINDOW_PX = (35, 45)
 COARSE_HORIZONTAL_WINDOW_PX = (225, 235)
-FINE_VERTICAL_WINDOW_PX = (17, 27)
-FINE_HORIZONTAL_WINDOW_PX = (186, 196)
+FINE_VERTICAL_WINDOW_PX = (15, 25)
+FINE_HORIZONTAL_WINDOW_PX = (185, 195)
 
 # Maximum accepted angle between the rack edge and the target-slot edge.
-ANGLE_TOLERANCE_DEG = 0.3
+ANGLE_TOLERANCE_DEG = 0.2
 ROTATION_STEP_DEG = 0.4
 
 # Translation increments. The larger step is used while the error is well
